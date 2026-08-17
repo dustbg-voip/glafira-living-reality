@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#8B1A2B">
+<title>VELVET — Living Reality</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #C8A092;
+  --primary-soft: rgba(200,160,146,0.05);
+  --bg: #FBFAF8;
+  --surface: #FFFFFF;
+  --surface-hover: #F7F3ED;
+  --text: #1A1214;
+  --text-secondary: #A09090;
+  --text-muted: #B0A5A5;
+  --accent: #B8958A;
+  --accent-soft: rgba(184,149,138,0.05);
+  --transition: 200ms ease;
+  --radius: 50px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary: #C8A090;
+    --primary-soft: rgba(200,160,144,0.06);
+    --bg: #1C1517;
+    --surface: #2A1F21;
+    --surface-hover: #342729;
+    --text: #E8DFDB;
+    --text-secondary: #A89895;
+    --text-muted: #6B5B5B;
+    --accent: #C8A090;
+    --accent-soft: rgba(200,160,144,0.07);
+  }
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  height: 100%;
+  font-family: 'Inter', sans-serif;
+  font-weight: 300;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.app-container {
+  width: 100%;
+  height: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  transition: all var(--transition);
+  padding: 0 28px;
+}
+@media (min-width: 481px) {
+  .app-container {
+    border-radius: 36px;
+    height: auto;
+    min-height: 500px;
+    max-height: 700px;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.04);
+    padding: 40px 36px;
+  }
+}
+/* Header */
+.auth-header {
+  text-align: center;
+  padding: 20px 0 16px;
+  padding-top: max(20px, var(--safe-top));
+}
+.auth-logo {
+  font-size: 2.4em;
+  font-weight: 300;
+  color: var(--primary);
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+.velvet-auth-logo {
+  font-family: 'Times New Roman', serif;
+  font-size: 1em;
+  font-weight: 700;
+  color: var(--primary);
+  line-height: 1;
+  display: block;
+  margin-bottom: 2px;
+}
+.auth-brand {
+  font-family: 'Times New Roman', serif;
+  font-size: 0.75em;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  color: var(--primary);
+  margin-bottom: 2px;
+  text-transform: uppercase;
+}
+.auth-subtitle {
+  font-size: 0.6em;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.spectr-auth {
+  font-family: 'Times New Roman', serif;
+  font-size: 0.8em;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #8B0000;
+}
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: 28px;
+  border-radius: var(--radius);
+  background: var(--bg);
+  padding: 4px;
+}
+.tab {
+  flex: 1;
+  padding: 10px;
+  text-align: center;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 0.8em;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: all var(--transition);
+  border: none;
+  background: transparent;
+  font-family: 'Inter', sans-serif;
+}
+.tab.active {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+/* Form */
+.form-group {
+  margin-bottom: 10px;
+}
+.form-label {
+  display: block;
+  font-size: 0.65em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.form-input {
+  width: 100%;
+  padding: 10px 16px;
+  background: var(--bg);
+  border: none;
+  border-radius: var(--radius);
+  font-size: 0.85em;
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-weight: 300;
+  transition: all var(--transition);
+  outline: none;
+}
+.form-input:focus {
+  background: var(--surface);
+  box-shadow: 0 0 0 2px var(--primary-soft);
+}
+.form-input::placeholder {
+  color: var(--text-muted);
+}
+/* Buttons */
+.btn {
+  width: 100%;
+  padding: 10px;
+  border-radius: var(--radius);
+  border: none;
+  cursor: pointer;
+  font-size: 0.85em;
+  font-weight: 500;
+  font-family: 'Inter', sans-serif;
+  transition: all var(--transition);
+  margin-top: 4px;
+}
+.btn-primary {
+  background: var(--primary);
+  color: white;
+}
+.btn-primary:hover {
+  opacity: 0.9;
+}
+.btn-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+/* Error */
+.error-msg {
+  color: #ef4444;
+  font-size: 0.7em;
+  text-align: center;
+  margin-top: 10px;
+  display: none;
+}
+.error-msg.show {
+  display: block;
+  animation: shake 0.4s ease;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+/* Success */
+.success-msg {
+  color: #22c55e;
+  font-size: 0.75em;
+  text-align: center;
+  margin-top: 10px;
+  display: none;
+}
+.success-msg.show {
+  display: block;
+}
+/* Footer */
+.auth-footer {
+  text-align: center;
+  padding: 12px 0;
+  font-size: 0.65em;
+  color: var(--text-muted);
+  margin-top: auto;
+}
+.auth-footer a {
+  color: var(--primary);
+  text-decoration: none;
+}
+/* Responsive */
+@media (max-width: 480px) {
+  .auth-header {
+    padding: 24px 0 20px;
+  }
+  .auth-logo {
+    font-size: 2em;
+  }
+}
+.btn-guest{width:100%;padding:9px;border-radius:50px;border:1px solid var(--primary);background:transparent;color:var(--primary);cursor:pointer;font-size:0.82em;font-weight:500;font-family:"Inter",sans-serif;transition:all var(--transition);margin-top:16px}.btn-guest:hover{background:var(--primary-soft)}
+</style>
+</head>
+<body>
+<div class="app-container">
+  <div class="auth-header">
+    <div class="auth-logo"><span class="velvet-auth-logo">V</span></div>
+<div class="auth-brand">VELVET</div>
+<div class="auth-subtitle">LIVING REALITY · <span class="spectr-auth">Σ.P.E.C.T.R. V5</span></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('login')">Вход</button>
+    <button class="tab" onclick="switchTab('register')">Регистрация</button>
+  </div>
+
+  <!-- Login Form -->
+  <form id="loginForm" onsubmit="handleLogin(event)">
+    <div class="form-group">
+      <label class="form-label">Логин</label>
+      <input class="form-input" type="text" id="loginUser" placeholder="Ваш логин" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Пароль</label>
+      <input class="form-input" type="password" id="loginPass" placeholder="••••••••" required>
+    </div>
+    <button type="submit" class="btn btn-primary" id="loginBtn">Войти</button>
+    <div class="error-msg" id="loginError"></div>
+  </form>
+
+  <!-- Register Form (hidden) -->
+  <form id="registerForm" style="display:none;" onsubmit="handleRegister(event)">
+    <div class="form-group">
+      <label class="form-label">Логин</label>
+      <input class="form-input" type="text" id="regUser" placeholder="Придумайте логин" required minlength="3">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email (опционально)</label>
+      <input class="form-input" type="email" id="regEmail" placeholder="your@email.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Пароль</label>
+      <input class="form-input" type="password" id="regPass" placeholder="••••••••" required minlength="6">
+    </div>
+    <button type="submit" class="btn btn-primary" id="regBtn">Зарегистрироваться</button>
+    <div class="error-msg" id="regError"></div>
+    <div class="success-msg" id="regSuccess"></div>
+  </form>
+
+  <!-- Guest Button -->
+  <div style="text-align:center;margin-top:8px;">
+    <button class="btn-guest" onclick="continueAsGuest()">
+      Продолжить без регистрации
+    </button>
+    <div style="font-size:0.65em;color:var(--text-muted);margin-top:6px;">10 бесплатных сообщений в режиме знакомств</div>
+  </div>
+
+  <div class="auth-footer">
+    Только для лиц старше 18 лет. Все персонажи вымышлены.
+  </div>
+</div>
+
+<script>
+function continueAsGuest(){
+  var guestId = 'guest_' + Date.now().toString(36);
+  localStorage.setItem('lr_username', guestId);
+  localStorage.setItem('lr_user', JSON.stringify({username:guestId, plan:'guest', role:'guest'}));
+  fetch(API + '/register-guest?username=' + encodeURIComponent(guestId), {method:'POST'})
+    .then(function(){window.location.href = '/nsfw/v6.html';})
+    .catch(function(){window.location.href = '/nsfw/v6.html';});
+}
+const API = '/living-api';
+let currentTab = 'login';
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', (tab === 'login' && i === 0) || (tab === 'register' && i === 1));
+  });
+  document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+  hideErrors();
+}
+
+function hideErrors() {
+  document.getElementById('loginError').classList.remove('show');
+  document.getElementById('regError').classList.remove('show');
+  document.getElementById('regSuccess').classList.remove('show');
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  hideErrors();
+  const btn = document.getElementById('loginBtn');
+  const user = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  console.log('Login:', user, pass);
+  btn.disabled = true;
+  btn.textContent = 'Вход...';
+  try {
+    const res = await fetch(API + '/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: user, password: pass })
+    });
+    const data = await res.json();
+    if (data.status === 'ok') {
+      localStorage.setItem('lr_user', JSON.stringify(data.user));
+      localStorage.setItem('lr_username', user);
+      try{
+        const check=await fetch(API+'/user-characters?user_id='+encodeURIComponent(user));
+        const checkData=await check.json();
+        if(checkData&&checkData.length>0){window.location.href='/nsfw/v6.html';}
+        else{window.location.href='/nsfw/builder.html';}
+      }catch(e){window.location.href='/nsfw/builder.html';}
+    } else {
+      const err = document.getElementById('loginError');
+      err.textContent = data.error === 'Invalid credentials' ? 'Неверный логин или пароль' : (data.error || 'Ошибка');
+      err.classList.add('show');
+    }
+  } catch (e) {
+    document.getElementById('loginError').textContent = 'Сервер недоступен';
+    document.getElementById('loginError').classList.add('show');
+  }
+  btn.disabled = false;
+  btn.textContent = 'Войти';
+}
+
+async function handleRegister(e) {
+  e.preventDefault();
+  hideErrors();
+  const btn = document.getElementById('regBtn');
+  const user = document.getElementById('regUser').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const pass = document.getElementById('regPass').value;
+  if (user.length < 3) {
+    document.getElementById('regError').textContent = 'Логин должен быть не менее 3 символов';
+    document.getElementById('regError').classList.add('show');
+    return;
+  }
+  if (pass.length < 6) {
+    document.getElementById('regError').textContent = 'Пароль должен быть не менее 6 символов';
+    document.getElementById('regError').classList.add('show');
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = 'Регистрация...';
+  try {
+    const res = await fetch(API + '/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: user, password: pass, email: email })
+    });
+    const data = await res.json();
+    if (data.status === 'ok') {
+      document.getElementById('regSuccess').textContent = '✅ Регистрация успешна! Сейчас выполним вход...';
+      document.getElementById('regSuccess').classList.add('show');
+      setTimeout(async () => {
+        const loginRes = await fetch(API + '/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: user, password: pass })
+        });
+        const loginData = await loginRes.json();
+        if (loginData.status === 'ok') {
+          localStorage.setItem('lr_user', JSON.stringify(loginData.user));
+          localStorage.setItem('lr_username', user);
+          try{
+            const check=await fetch(API+'/user-characters?user_id='+encodeURIComponent(user));
+            const checkData=await check.json();
+            if(checkData&&checkData.length>0){window.location.href='/nsfw/v6.html';}
+            else{window.location.href='/nsfw/builder.html';}
+          }catch(e){window.location.href='/nsfw/builder.html';}
+        }
+      }, 1000);
+    } else {
+      const err = document.getElementById('regError');
+      err.textContent = data.error || 'Ошибка регистрации';
+      err.classList.add('show');
+    }
+  } catch (e) {
+    document.getElementById('regError').textContent = 'Сервер недоступен';
+    document.getElementById('regError').classList.add('show');
+  }
+  btn.disabled = false;
+  btn.textContent = 'Зарегистрироваться';
+}
+
+// Проверить, залогинен ли уже
+(function() {
+  const saved = localStorage.getItem('lr_username');
+  if (saved) {
+    document.getElementById('loginUser').value = saved;
+  }
+})();
+</script>
+</body>
+</html>

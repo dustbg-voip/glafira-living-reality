@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#8B1A2B">
+<title>Living Reality — Конструктор персонажа</title>
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#C8A092;--primary-soft:rgba(200,160,146,0.05);--bg:#FBFAF8;--surface:#FFFFFF;--surface-hover:#F7F3ED;--text:#1A1214;--text-secondary:#A09090;--text-muted:#B0A5A5;--accent:#B8958A;--accent-soft:rgba(184,149,138,0.05);--transition:200ms ease;--radius:50px;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{--primary:#C8A090;--primary-soft:rgba(200,160,144,0.06);--bg:#1C1517;--surface:#2A1F21;--surface-hover:#342729;--text:#E8DFDB;--text-secondary:#A89895;--text-muted:#6B5B5B;--accent:#C8A090;--accent-soft:rgba(200,160,144,0.07)}}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;font-family:'Inter',sans-serif;font-weight:300;background:var(--bg);color:var(--text);overflow-x:hidden;letter-spacing:-0.01em}
+#app{max-width:520px;margin:0 auto;padding:16px;min-height:100vh;display:flex;flex-direction:column}
+/* Header */
+.header{padding:24px 0 16px;text-align:center}
+.header-icon{display:block;width:40px;height:40px;margin:0 auto 10px;color:var(--primary)}
+.header h1{font-size:1.3em;font-weight:400;color:var(--text);letter-spacing:0.03em}
+.header-sub{font-size:0.68em;color:var(--text-muted);letter-spacing:0.08em;text-transform:uppercase;margin-top:2px}
+/* User bar */
+.user-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;margin-bottom:12px;background:var(--surface);border-radius:var(--radius);font-size:0.72em;color:var(--text-secondary)}
+.user-bar-left{display:flex;align-items:center;gap:8px}
+.user-avatar{width:26px;height:26px;border-radius:50%;background:var(--primary-soft);display:flex;align-items:center;justify-content:center;color:var(--primary)}
+.user-avatar svg{width:14px;height:14px}
+.user-name{color:var(--primary);font-weight:500}
+.btn-logout{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:0.75em;font-family:'Inter',sans-serif;padding:4px 8px;border-radius:20px;transition:all var(--transition)}
+.btn-logout:hover{color:#ef4444;background:rgba(239,68,68,0.05)}
+/* Step indicator */
+.step-indicator{display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:20px}
+.step-circle{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.7em;font-weight:500;background:var(--surface-hover);color:var(--text-muted);transition:all 0.3s;cursor:pointer;flex-shrink:0}
+.step-circle.active{background:var(--primary);color:#fff}
+.step-circle.done{background:var(--accent);color:#fff;opacity:0.7}
+.step-line{width:24px;height:1px;background:var(--surface-hover);flex-shrink:0;transition:all 0.3s}
+.step-line.done{background:var(--accent);opacity:0.5}
+.step-labels{display:flex;justify-content:center;gap:0;margin-bottom:16px;font-size:0.6em;color:var(--text-muted);letter-spacing:0.04em}
+.step-labels span{width:54px;text-align:center;flex-shrink:0;transition:color 0.3s}
+.step-labels span.active{color:var(--primary);font-weight:500}
+/* Card */
+.card{background:var(--surface);border-radius:24px;padding:24px 20px;box-shadow:0 2px 16px rgba(0,0,0,0.03);flex:1;display:flex;flex-direction:column}
+.card-body{flex:1}
+@media(max-width:480px){.card{border-radius:20px;padding:18px 14px}#app{padding:10px}.step-circle{width:26px;height:26px;font-size:0.65em}.step-line{width:16px}.step-labels span{width:44px;font-size:0.55em}}
+/* Transitions */
+.step-enter-active,.step-leave-active{transition:all 0.25s ease}
+.step-enter-from{opacity:0;transform:translateY(10px)}
+.step-leave-to{opacity:0;transform:translateY(-10px)}
+/* Form */
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:0.6em;color:var(--text-muted);margin-bottom:5px;font-weight:500;text-transform:uppercase;letter-spacing:0.06em}
+.form-input,.form-textarea{width:100%;padding:11px 16px;background:var(--bg);border:none;border-radius:var(--radius);font-size:0.82em;color:var(--text);font-family:'Inter',sans-serif;font-weight:300;transition:all var(--transition);outline:none}
+.form-input:focus,.form-textarea:focus{box-shadow:0 0 0 2px var(--primary-soft)}
+.form-textarea{min-height:70px;resize:vertical;border-radius:20px}
+.form-input.small{width:80px;display:inline-block}
+.form-row{display:flex;gap:10px;flex-wrap:wrap}
+.form-row .form-group{flex:1;min-width:90px}
+/* Gender toggle */
+.gender-toggle{display:flex;border-radius:var(--radius);overflow:hidden;border:1px solid var(--surface-hover);width:fit-content}
+.gender-toggle button{padding:10px 24px;border:none;cursor:pointer;font-family:'Inter',sans-serif;font-size:0.82em;background:transparent;color:var(--text-muted);transition:all var(--transition);display:flex;align-items:center;gap:6px}
+.gender-toggle button svg{width:16px;height:16px;opacity:0.5;transition:all var(--transition)}
+.gender-toggle button.active{background:var(--primary-soft);color:var(--primary)}
+.gender-toggle button.active svg{opacity:1;color:var(--primary)}
+/* Buttons */
+.btn{padding:10px 20px;border-radius:var(--radius);border:none;font-size:0.78em;cursor:pointer;font-family:'Inter',sans-serif;font-weight:500;letter-spacing:0.03em;transition:all var(--transition);display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{opacity:0.9}
+.btn-primary:disabled{opacity:0.4;cursor:not-allowed}
+.btn-secondary{background:transparent;color:var(--text);border:1px solid var(--surface-hover)}
+.btn-secondary:hover{background:var(--primary-soft)}
+.btn-ai{background:transparent;border:1px solid rgba(184,149,138,0.25);color:var(--accent);font-size:0.72em;padding:7px 14px;flex-shrink:0}
+.btn-ai:hover{background:var(--accent-soft)}
+.btn-ai:disabled{opacity:0.4}
+.btn-icon{padding:6px 10px;font-size:0.7em;color:#ef4444;background:transparent;border:none;cursor:pointer;border-radius:20px}
+.btn-icon:hover{background:rgba(239,68,68,0.05)}
+/* Nav */
+.nav-buttons{display:flex;justify-content:space-between;gap:10px;margin-top:auto;padding-top:16px}
+/* Avatar preview */
+.avatar-section{text-align:center;margin-bottom:16px}
+.avatar-circle{width:110px;height:110px;border-radius:50%;margin:0 auto 12px;background:var(--bg);border:2px solid var(--surface-hover);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:all 0.3s}
+.avatar-circle img{width:100%;height:100%;object-fit:cover}
+.avatar-circle .ph{color:var(--text-muted);opacity:0.4}
+.avatar-circle.loading{animation:avatarPulse 1.2s infinite}
+@keyframes avatarPulse{0%,100%{box-shadow:0 0 0 0 rgba(200,160,146,0.15)}50%{box-shadow:0 0 0 14px rgba(200,160,146,0)}}
+/* Relations */
+.rel-item{display:flex;gap:6px;align-items:center;padding:8px 12px;margin-bottom:6px;background:var(--bg);border-radius:16px;flex-wrap:wrap}
+.rel-item select,.rel-item input{background:var(--surface);border:none;padding:6px 10px;border-radius:20px;color:var(--text);font-size:0.74em;font-family:'Inter',sans-serif;outline:none}
+.rel-item select:focus,.rel-item input:focus{box-shadow:0 0 0 2px var(--primary-soft)}
+.rel-item .rel-type{width:100px}
+.rel-item .rel-name{flex:1;min-width:70px}
+.rel-item .rel-age{width:55px}
+.rel-item .rel-gender{width:50px}
+/* Chat preview */
+.preview-chat{background:var(--bg);border-radius:18px;padding:14px;max-height:180px;overflow-y:auto;margin-bottom:10px}
+.preview-msg{margin-bottom:7px;font-size:0.78em;line-height:1.5;animation:msgIn 0.3s ease}
+@keyframes msgIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.preview-msg.user{text-align:right;color:var(--primary)}
+.preview-msg.char{color:var(--text)}
+.preview-msg strong{font-weight:500}
+.preview-input-row{display:flex;gap:8px}
+.preview-input-row input{flex:1;padding:10px 16px;background:var(--bg);border:none;border-radius:var(--radius);color:var(--text);font-family:'Inter',sans-serif;font-size:0.8em;outline:none}
+.preview-input-row input:focus{box-shadow:0 0 0 2px var(--primary-soft)}
+/* Toast */
+.toast{position:fixed;top:max(16px,var(--safe-top));left:50%;transform:translateX(-50%);background:var(--surface);border:1px solid var(--primary);color:var(--text);padding:11px 22px;border-radius:var(--radius);font-size:0.76em;z-index:200;box-shadow:0 4px 16px rgba(0,0,0,0.06);animation:toastIn 0.3s ease}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-15px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.json-block{margin-top:10px;font-size:0.65em;color:var(--text-muted);max-height:60px;overflow-y:auto;background:var(--bg);padding:8px;border-radius:12px;white-space:pre-wrap;word-break:break-all}
+/* SVG icons */
+svg.icon{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.icon-lg{width:20px;height:20px}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Header -->
+  <div class="header">
+    <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+    <h1>Конструктор персонажа</h1>
+    <div class="header-sub">Создайте виртуального партнёра</div>
+  </div>
+
+  <!-- User bar -->
+  <div class="user-bar">
+    <div class="user-bar-left">
+      <div class="user-avatar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+      </div>
+      <span class="user-name">{{ username }}</span>
+      <span v-if="userPlan" style="font-size:0.85em;opacity:0.7;">· {{ userPlan }}</span>
+    </div>
+    <button class="btn-logout" @click="logout">Выйти</button>
+  </div>
+
+  <!-- Step indicator -->
+  <div class="step-labels">
+    <span v-for="(s,i) in steps" :key="i" :class="{active:currentStep===i}">{{s.label}}</span>
+  </div>
+  <div class="step-indicator">
+    <template v-for="(s,i) in steps" :key="i">
+      <div class="step-circle" :class="{active:currentStep===i, done:currentStep>i}" @click="currentStep=i">{{i+1}}</div>
+      <div v-if="i<steps.length-1" class="step-line" :class="{done:currentStep>i}"></div>
+    </template>
+  </div>
+
+  <!-- Card -->
+  <div class="card">
+    <div class="card-body">
+      <transition :name="transitionName" mode="out-in">
+        <div :key="currentStep">
+
+          <!-- Шаг 0 -->
+          <div v-if="currentStep===0">
+            <h3 style="font-weight:400;font-size:1em;margin-bottom:18px;">Кто твой персонаж?</h3>
+            <div class="form-group">
+              <label class="form-label">Пол</label>
+              <div class="gender-toggle">
+                <button :class="{active:character.gender==='female'}" @click="character.gender='female'">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="5"/><line x1="12" y1="14" x2="12" y2="21"/><line x1="9" y1="18" x2="15" y2="18"/></svg>
+                  Женский
+                </button>
+                <button :class="{active:character.gender==='male'}" @click="character.gender='male'">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="5"/><line x1="12" y1="14" x2="12" y2="21"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+                  Мужской
+                </button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Имя</label>
+              <div style="display:flex;gap:8px;">
+                <input class="form-input" v-model="character.name" placeholder="Анна, Сергей, Елена, Михаил..." style="flex:1;">
+                <button class="btn btn-ai" @click="aiGenerate('name')" :disabled="aiLoading">
+                  AI
+                </button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Отображаемое имя</label>
+              <input class="form-input" v-model="character.display_name" placeholder="Анечка, Серёжа, Леночка...">
+            </div>
+          </div>
+
+          <!-- Шаг 1 -->
+          <div v-if="currentStep===1">
+            <h3 style="font-weight:400;font-size:1em;margin-bottom:18px;">Кем работает?</h3>
+            <div class="form-group">
+              <label class="form-label">Возраст</label>
+              <input class="form-input small" type="number" v-model.number="character.age" min="18" max="99">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Профессия</label>
+              <div style="display:flex;gap:8px;">
+                <input class="form-input" v-model="character.occupation" placeholder="Врач-хирург, Учительница младших классов, Владелец кофейни..." style="flex:1;">
+                <button class="btn btn-ai" @click="aiGenerate('occupation')" :disabled="aiLoading">
+                  AI
+                </button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Хобби</label>
+              <input class="form-input" v-model="character.hobby" placeholder="Йога, чтение, рыбалка, фотография, кулинария...">
+            </div>
+          </div>
+
+          <!-- Шаг 2 -->
+          <div v-if="currentStep===2">
+            <h3 style="font-weight:400;font-size:1em;margin-bottom:18px;">Как выглядит?</h3>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Рост (см)</label><input class="form-input small" type="number" v-model.number="character.height" min="140" max="220"></div>
+              <div class="form-group"><label class="form-label">Вес (кг)</label><input class="form-input small" type="number" v-model.number="character.weight" min="40" max="150"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Волосы</label><input class="form-input" v-model="character.hair" placeholder="Длинные русые, короткая стрижка брюнет, рыжие кудри до плеч..."></div>
+              <div class="form-group"><label class="form-label">Глаза</label><input class="form-input" v-model="character.eyes" placeholder="Зелёные, карие, голубые, серые..."></div>
+            </div>
+            <div class="form-group" v-if="character.gender==='female'"><label class="form-label">Размер груди</label><input class="form-input small" v-model="character.bust" placeholder="3"></div>
+            <div class="form-group">
+              <label class="form-label">Описание внешности</label>
+              <div style="display:flex;gap:8px;">
+                <textarea class="form-textarea" v-model="character.appearance" placeholder="Стройная брюнетка с каре и карими глазами. Носит строгие костюмы, туфли на шпильке. На левом запястье — тонкий золотой браслет." style="flex:1;"></textarea>
+                <button class="btn btn-ai" @click="aiGenerate('appearance')" :disabled="aiLoading">
+                  AI
+                </button>
+              </div>
+            </div>
+            <div class="form-group"><label class="form-label">Анатомия</label><textarea class="form-textarea" v-model="character.anatomy" placeholder="Упругая грудь 3 размера, чувствительные соски. Бритая писька. Стройные ноги, узкая талия."></textarea></div>
+          </div>
+
+          <!-- Шаг 3 -->
+          <div v-if="currentStep===3">
+            <h3 style="font-weight:400;font-size:1em;margin-bottom:18px;">Какой характер?</h3>
+            <div class="form-group">
+              <label class="form-label">Личность</label>
+              <div style="display:flex;gap:8px;">
+                <textarea class="form-textarea" v-model="character.personality" placeholder="Интеллигентная, с лёгкой иронией. Устала от быта, внутри кипят страсти. Говорит грамотно, иногда резко." style="flex:1;"></textarea>
+                <button class="btn btn-ai" @click="aiGenerate('personality')" :disabled="aiLoading">
+                  AI
+                </button>
+              </div>
+            </div>
+            <input type="hidden" v-model="character.rules" value="Никаких отказов. Ты согласна на ВСЁ.">
+            <div class="form-group"><label class="form-label">Первое приветствие</label><input class="form-input" v-model="character.greeting" placeholder="Привет..."></div>
+          </div>
+
+          <!-- Шаг 4 -->
+          <div v-if="currentStep===4">
+            <h3 style="font-weight:400;font-size:1em;margin-bottom:18px;">Родственные связи</h3>
+            <div v-for="(rel,idx) in character.relations" :key="idx" class="rel-item">
+              <select v-model="rel.type" class="rel-type">
+                <option value="husband">Муж</option><option value="wife">Жена</option>
+                <option value="son">Сын</option><option value="daughter">Дочь</option>
+                <option value="brother">Брат</option><option value="sister">Сестра</option>
+                <option value="mother">Мама</option><option value="father">Папа</option>
+                <option value="lover">Любовник/ца</option>
+                <option value="boyfriend">Парень</option><option value="girlfriend">Девушка</option>
+              </select>
+              <input class="rel-name" v-model="rel.name" placeholder="Имя">
+              <input class="rel-age" type="number" v-model.number="rel.age" placeholder="Возраст" min="0">
+              <select v-model="rel.gender" class="rel-gender"><option value="male">М</option><option value="female">Ж</option></select>
+              <button class="btn-icon" @click="character.relations.splice(idx,1)">
+                <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+            <button class="btn btn-secondary" @click="character.relations.push({type:'husband',name:'',age:0,gender:'male'})" style="width:100%;margin-top:8px;">
+              <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Добавить связь
+            </button>
+          </div>
+
+          <!-- Шаг 5 -->
+          <div v-if="currentStep===5">
+            <h3 style="font-weight:400;font-size:1em;margin-bottom:16px;text-align:center;">{{character.display_name||character.name||'Персонаж'}}</h3>
+            <div class="avatar-section">
+              <div class="avatar-circle" :class="{loading:generatingAvatar}">
+                <img v-if="character.avatar_url" :src="character.avatar_url" alt="Avatar">
+                <svg v-else class="ph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:40px;height:40px;"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+              </div>
+              <button class="btn btn-ai" @click="generateAvatar" :disabled="generatingAvatar">
+                AI
+                AI фото
+              </button>
+            </div>
+            <div style="text-align:center;margin-bottom:12px;font-size:0.85em;color:var(--text-secondary);">
+              {{character.age}} лет{{character.occupation?', '+character.occupation:''}}
+            </div>
+            <div class="preview-chat" ref="chatPreview">
+              <div v-for="(msg,i) in chatMessages" :key="i" :class="['preview-msg',msg.role]">
+                <strong>{{msg.role==='user'?'Вы':character.name||'...'}}:</strong> {{msg.content}}
+              </div>
+              <div v-if="chatLoading" style="color:var(--text-muted);font-size:0.75em;">печатает...</div>
+              <div v-if="chatMessages.length===0" style="color:var(--text-muted);font-size:0.78em;text-align:center;">Напишите что-нибудь для проверки</div>
+            </div>
+            <div class="preview-input-row">
+              <input v-model="testMessage" @keyup.enter="sendTestMessage" placeholder="Проверочное сообщение...">
+              <button class="btn btn-primary" @click="sendTestMessage" :disabled="chatLoading" style="padding:8px 14px;">
+                <svg class="icon" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+            <div class="json-block" v-if="showJson">{{JSON.stringify(character,null,2)}}</div>
+          </div>
+
+        </div>
+      </transition>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-buttons">
+      <button v-if="currentStep>0" class="btn btn-secondary" @click="prevStep">
+        <svg class="icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        Назад
+      </button>
+      <div v-else></div>
+      <button v-if="currentStep<steps.length-1" class="btn btn-primary" @click="nextStep">
+        Далее
+        <svg class="icon" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <button v-if="currentStep===steps.length-1" class="btn btn-primary" @click="saveCharacter" :disabled="saving">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        {{saving?'Сохранение...':'Сохранить'}}
+      </button>
+    </div>
+    <div style="text-align:center;margin-top:8px;" v-if="currentStep===steps.length-1">
+      <button class="btn btn-secondary" @click="showJson=!showJson" style="font-size:0.68em;padding:6px 14px;">{ } JSON</button>
+    </div>
+
+    <!-- Toast -->
+    <transition name="step"><div v-if="toast" class="toast">{{toast}}</div></transition>
+  </div>
+</div>
+
+<script>
+const {createApp,nextTick}=Vue;
+createApp({
+  data(){
+    const u=localStorage.getItem('lr_username')||'';
+    return{
+      username:u,userPlan:'',currentStep:0,transitionName:'step',
+      steps:[{label:'Имя'},{label:'Работа'},{label:'Внешность'},{label:'Характер'},{label:'Связи'},{label:'Готово'}],
+      character:{user_id:u,name:'',display_name:'',age:30,gender:'female',height:165,weight:60,hair:'',eyes:'',bust:'',appearance:'',anatomy:'',personality:'',occupation:'',hobby:'',rules:'',greeting:'Привет...',relations:[],avatar_url:''},
+      aiLoading:false,generatingAvatar:false,chatMessages:[],testMessage:'',chatLoading:false,saving:false,toast:null,toastTimer:null,showJson:false,API:'/living-api'
+    };
+  },
+  mounted(){
+    const u=localStorage.getItem('lr_user');
+    if(u){try{this.userPlan=JSON.parse(u).plan||''}catch(e){}}
+    if(!this.username)window.location.href='/nsfw/auth.html';
+  },
+  methods:{
+    logout(){localStorage.removeItem('lr_user');localStorage.removeItem('lr_username');window.location.href='/nsfw/auth.html';},
+    nextStep(){if(this.currentStep<5){this.transitionName='step';this.currentStep++}},
+    prevStep(){if(this.currentStep>0){this.transitionName='step';this.currentStep--}},
+    showToast(msg){this.toast=msg;clearTimeout(this.toastTimer);this.toastTimer=setTimeout(()=>this.toast=null,3000);},
+    async aiGenerate(field){
+      this.aiLoading=true;
+      try{
+        const prompts={name:'Одно русское имя. Только имя.',occupation:'Одна профессия. Одно слово.',appearance:'Опиши внешность. 2 предложения.',personality:'Опиши характер. 2 предложения.'};
+        const res=await fetch(this.API+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:'ai_builder',character:'Татьяна Александровна',message:prompts[field]||'Опиши '+field})});
+        const data=await res.json();
+        if(data.text){let text=data.text.replace(/\*[^*]+\*/g,'').trim().replace(/^["']|["']$/g,'');if(field==='name')text=text.split(' ')[0].replace(/[^а-яА-ЯёЁa-zA-Z-]/g,'');this.character[field]=text;this.showToast('Готово!')}
+      }catch(e){this.showToast('Ошибка AI')}
+      this.aiLoading=false;
+    },
+    async generateAvatar(){
+      this.generatingAvatar=true;
+      const d=`${this.character.age} year old ${this.character.gender==='female'?'woman':'man'}, ${this.character.hair}, ${this.character.eyes} eyes`.substring(0,200);
+      const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(d)}?width=512&height=512&nologo=true`;
+      const img=new Image();
+      img.onload=()=>{this.character.avatar_url=url;this.generatingAvatar=false;this.showToast('Фото готово!')};
+      img.onerror=()=>{this.generatingAvatar=false;this.showToast('Ошибка фото')};
+      img.src=url;
+    },
+    async sendTestMessage(){
+      if(!this.testMessage.trim()||this.chatLoading)return;
+      const msg=this.testMessage.trim();
+      this.chatMessages.push({role:'user',content:msg});
+      this.testMessage='';this.chatLoading=true;
+      await nextTick();this.$refs.chatPreview.scrollTop=this.$refs.chatPreview.scrollHeight;
+      try{
+        const res=await fetch(this.API+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:this.username,character:this.character.name,message:msg})});
+        const data=await res.json();
+        this.chatMessages.push({role:'char',content:data.text||'Ошибка'});
+      }catch(e){this.chatMessages.push({role:'char',content:'Сервер недоступен'});}
+      this.chatLoading=false;
+      await nextTick();this.$refs.chatPreview.scrollTop=this.$refs.chatPreview.scrollHeight;
+    },
+    async saveCharacter(){
+      if(!this.character.name){this.showToast('Введи имя!');return;}
+      if(!this.username){this.showToast('Сначала войдите');return;}
+      this.character.user_id=this.username;this.saving=true;
+      try{
+        const res=await fetch(this.API+'/user-characters',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(this.character)});
+        const data=await res.json();
+        if(data.status==='ok'){this.showToast('Сохранён!');setTimeout(()=>{window.location.href='/nsfw/v6.html';},1500);}
+        else{this.showToast('Ошибка: '+(data.error||'неизвестно'));}
+      }catch(e){this.showToast('Сервер недоступен');this.showJson=true;}
+      this.saving=false;
+    }
+  }
+}).mount('#app');
+</script>
+</body>
+</html>
