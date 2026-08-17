@@ -1,32 +1,26 @@
 # Γλαφυρά / Living Reality
 
-AI companion platform with persistent memory, WebRTC communication, and character-based chat system.
+AI companion platform with persistent memory, WebRTC, and character-based chat.
 
-## Architecture
-
-sudo tee /var/backups/github_clean/README.md > /dev/null << 'EOF'
-# Γλαφυρά / Living Reality
-
-AI companion platform with persistent memory, WebRTC communication, and character-based chat system.
-
-## Project Structure
-- `server/` — Python FastAPI backends
-- `web/` — Frontend interfaces
-- `config/` — Nginx and TURN configuration
-- `docs/` — Database documentation
-
-## Setup
-1. Copy `.env.example` to `.env`
-2. Fill in API keys
-3. Run servers
-4. Configure nginx and TURN
+## Live Demo
+- Website: https://glafira-ai.ru
+- Chat: https://glafira-ai.ru/nsfw/v6.html
 
 ## Features
-- Persistent memory (ChromaDB)
-- Character system with relations
-- WebRTC audio/video calls
-- Multi-provider AI with fallback
-- Subscription tiers (guest/free/premium)
+- Persistent Memory (ChromaDB)
+- Character System
+- WebRTC Calls
+- AI Avatar Generation
+- Subscription Plans
+
+## Structure
+- server/ - Python FastAPI
+- web/ - Frontend
+- config/ - Nginx/TURN
+- docs/ - Database schema
+
+## Quick Start
+git clone https://github.com/dustbg-voip/glafira-living-reality.git
 
 ## License
 MIT
